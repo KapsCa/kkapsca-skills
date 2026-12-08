@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0](https://github.com/KapsCa/kkapsca-skills/compare/kkapsca-skills-v1.0.0...kkapsca-skills-v1.1.0) (2026-12-08)
+
+
+### Features
+
+* **bootstrap:** ship the tested scanner with the PR validation template ([04aaacd](https://github.com/KapsCa/kkapsca-skills/commit/04aaacda839c2ba408f3b53f0aca9c86256033b8))
+* **ci:** close the four host-path gate evasions and test the scanner ([f19cc18](https://github.com/KapsCa/kkapsca-skills/commit/f19cc18641c414430337b0aa7cf77a7fabcc0458))
+* **ci:** test the host-path scanner and close four evasions ([d00f479](https://github.com/KapsCa/kkapsca-skills/commit/d00f4797f585c85a83e0bed2485bee0644f47dbb))
+
+
+### Bug Fixes
+
+* **ci:** address the three review findings on the host-path gate ([3c83398](https://github.com/KapsCa/kkapsca-skills/commit/3c833988a4ab802a428d1e0b23aca9269746d690))
+* **security:** harden the CodeQL guard and the gitleaks example, document the rollout result ([#164](https://github.com/KapsCa/kkapsca-skills/issues/164)) ([9c39875](https://github.com/KapsCa/kkapsca-skills/commit/9c39875ca9adfdff9dc2ac1aed7f3f4a1145fd5d))
+
 ## [1.0.0](https://github.com/KapsCa/kkapsca-skills/compare/kkapsca-skills-v0.16.0...kkapsca-skills-v1.0.0) (2026-11-11)
 
 
