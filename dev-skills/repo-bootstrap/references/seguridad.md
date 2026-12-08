@@ -12,6 +12,7 @@ Cada herramienta cubre una parte distinta. Ninguna cubre todo, y los huecos est�
 | `dependabot` | ¿Salió una versión nueva de algo que uso? | `dependabot.yml` |
 | `codeql` | ¿Hay formas conocidas de escribir código inseguro? | `codeql.yml` |
 | `audit` | ¿Algo que YA tengo tiene una falla conocida hoy? | `audit.yml` |
+| `coderabbit` | ¿El diff tiene un problema que un revisor humano vería? | `.coderabbit.yaml` |
 
 ### Matriz de cobertura por stack
 
@@ -40,6 +41,8 @@ Cada herramienta cubre una parte distinta. Ninguna cubre todo, y los huecos est�
 |---|---|
 | CodeQL | Gratis en repos **públicos**. En privados necesita licencia de GitHub Code Security, así que el instalador solo lo copia en públicos |
 | gitleaks | Gratis con **cuenta personal**. Si el repo pasa a una **organización**, necesita una licencia gratuita de gitleaks.io |
+| CodeRabbit | En repos **públicos** el plan OSS es gratis y completo. En **privados** el plan gratis devuelve solo resúmenes con límite por hora: los hallazgos inline piden plan pago |
+| Secret scanning / push protection | Gratis en **públicos**. En privados necesitan GitHub Secret Protection |
 
 ### Dónde vive cada regla
 

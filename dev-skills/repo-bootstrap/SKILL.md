@@ -33,7 +33,7 @@ Los **16 principios no negociables** están en `references/principios.md`, con s
 5. **Acciones pinneadas por SHA completo** de 40 caracteres, con la versión como comentario.
 6. **Fail-closed en seguridad**: un chequeo que no corrió **nunca** cuenta como aprobado.
 
-El resto, por tema: **protección dual** (assets versionados + hook `pre-push`), **públicos contra privados Free**, **solo-dev con approvals en 0**, **permisos mínimos del token** y **actualizador de dependencias solo con los ecosistemas que el repo tiene**.
+El resto, por tema: **protección dual** (assets versionados + hook `pre-push`), **públicos contra privados Free**, **solo-dev con approvals en 0**, **permisos mínimos del token**, **actualizador de dependencias solo con los ecosistemas que el repo tiene**, **CodeRabbit como revisor del diff** (comenta, no bloquea: `references/seguridad.md`) y **la capa nativa de GitHub** (secret scanning, push protection, token read-only, acciones por SHA).
 
 ## Decision Gates
 
@@ -64,7 +64,7 @@ Siete pasos, en orden. Detalle y el **PRE-FLIGHT CHECKLIST obligatorio**: `refer
 
 ## Output Contract
 
-Un repositorio listo para trabajar: reglas de rama y PR, `release-please`, checks funcionales y la capa de seguridad instalada. Qué se considera terminado: `references/resultado-esperado.md`. Comandos: `references/commands.md`. Nota final para agentes: `references/nota-final.md`.
+Un repositorio listo para trabajar: reglas de rama y PR, `release-please`, checks funcionales, la capa de seguridad instalada (gitleaks, audit, CodeQL, dependabot, SECURITY.md) y CodeRabbit configurado en `.coderabbit.yaml`. Qué se considera terminado: `references/resultado-esperado.md`. Comandos: `references/commands.md`. Nota final para agentes: `references/nota-final.md`.
 
 ## References
 
