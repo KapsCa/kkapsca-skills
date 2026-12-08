@@ -21,6 +21,7 @@ Este repositorio sigue el flujo estándar de trabajo personal:
 - Todo repo debe tener al menos un workflow de validación útil para su stack
 - Auto-merge solo se habilita cuando PR validation y checks funcionales ya existen y pasan
 - Si GitHub Copilot code review está disponible por plan/licencia, se activa como capa extra de review
+- CodeRabbit revisa cada PR automáticamente vía `.coderabbit.yaml`. **CodeRabbit comenta; los workflows de seguridad bloquean.** Si querés que también bloquee, activá `reviews.auto_approvals.enabled` en el archivo
 
 ### Ejemplos de check funcional por stack
 
@@ -100,6 +101,23 @@ Estas reglas no son opcionales, y cada una tiene una herramienta que la hace cum
 - **Solo entiende algunos lenguajes.** Dart/Flutter, shell y PowerShell quedan afuera. Si tu proyecto es de esos, el chequeo corre y no encuentra nada: no es un error, es un hueco conocido.
 - Solo funciona en repos **públicos**. En privados necesita una licencia paga, así que no se instala.
 - Si el repo todavía no tiene código, el chequeo se saltea solo en vez de fallar. Un proyecto nuevo no nace con el CI en rojo.
+
+### Review automático (CodeRabbit)
+
+- El archivo `.coderabbit.yaml` de la raíz configura al revisor: perfil `chill`, sin poema, sin `finishing touches` que escriban código, y con las herramientas de seguridad del diff prendidas (`gitleaks`, `trufflehog`, `semgrep`, `opengrep`, `osvScanner`, `trivy`, `checkov`, `actionlint`, `zizmor`, `presidio`).
+- **El archivo solo no revisa nada**: hace falta el CodeRabbit GitHub App instalado con acceso al repo. Se verifica con `gh pr checks <PR> | grep -i coderabbit`.
+- Lockfiles, `dist/`, `build/` y binarios quedan fuera del review: un diff de `package-lock.json` no tiene hallazgos, solo ruido.
+- Plan: gratis y completo en repos **públicos** (plan OSS). En **privados** el plan gratis devuelve solo resúmenes con límite por hora.
+- Se puede hablar con el bot dentro del PR (`@coderabbitai review`, `@coderabbitai help`), pero un hallazgo se arregla con un commit humano: este repo no deja que un bot escriba el código.
+
+### Capa nativa de GitHub
+
+Lo que GitHub hace solo, sin archivos en el repo. Se prende una vez por repositorio y no hay workflow que lo reemplace:
+
+- **Secret scanning + push protection** en repos públicos: el push con un secreto se rechaza antes de entrar al historial. En privados Free no está disponible, y ahí la protección es `gitleaks` en CI más el hook `pre-push`.
+- **Dependabot alerts y security updates** prendidos en todos los repos: es lo que convierte una alerta en un PR de arreglo.
+- **Token por defecto de solo lectura** en Actions, y **acciones pinneadas por SHA exigidas** por el repositorio.
+- **Branch protection** solo en repos públicos: en privados de un plan personal Free la API devuelve 403, y la protección real es el hook local.
 
 ### Validación de pull requests
 

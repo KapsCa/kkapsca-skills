@@ -20,6 +20,7 @@ Detalle local de `SKILL.md` (## Execution Steps).
 | `dependabot.yml` | `.github/dependabot.yml` (base: solo `github-actions`) |
 | `dependabot-ecosystems/*.yml` | se concatenan a `.github/dependabot.yml` según el stack detectado |
 | `SECURITY.md` | `SECURITY.md` |
+| `coderabbit.yaml` | `.coderabbit.yaml` (config del revisor automático; comenta, no bloquea) |
 | `gitignore-security.txt` | se fusiona dentro del `.gitignore`, detrás de un marcador |
 
 ### Plantillas de validación
@@ -32,7 +33,7 @@ Detalle local de `SKILL.md` (## Execution Steps).
 
 Los archivos de **contenido del proyecto** (`CHANGELOG.md`, `PULL_REQUEST_TEMPLATE.md`, `docs/repository-standards.md`) y todos los de **seguridad** se crean **solo si faltan**. Nunca se pisan: un `CHANGELOG.md` tiene el historial real y un `.gitleaks.toml` puede estar ajustado a mano.
 
-Los archivos de **configuración de release-please** sí se sobrescriben: los genera la herramienta y no deberían editarse a mano.
+El `release-please-config.json` sí se sobrescribe: es canónico y no debería editarse a mano. El workflow `release-please.yml`, en cambio, es crear-si-falta: la plantilla fija una versión concreta de la acción, y sobrescribirlo degradaría en silencio un repo que ya la actualizó. El `.release-please-manifest.json` **nunca** se pisa: es estado (la última versión publicada), no configuración.
 
 El hook `pre-push` solo se reinstala si se pide explícitamente con `--reinstall-hook`.
 
