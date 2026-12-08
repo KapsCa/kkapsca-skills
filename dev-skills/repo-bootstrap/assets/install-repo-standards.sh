@@ -95,11 +95,18 @@ repo_is_public() {
 # Un ecosistema declarado sin archivos de dependencias hace FALLAR su trabajo de
 # Dependabot. Por eso se declara github-actions siempre, y el resto solo si el
 # repo tiene los archivos correspondientes.
+#
+# Si el archivo YA existe no se pisa: se le agregan solo los ecosistemas que
+# falten. Un dependabot.yml escrito a mano suele tener comentarios con el
+# porque de cada decision, y regenerarlo los borra sin avisar (paso en
+# kkapsca-skills). La excepcion son los ecosistemas: si el repo sumo un stack,
+# el bloque tiene que aparecer, y eso si lo escribe el instalador.
 # ---------------------------------------------------------------------------
 install_dependabot() {
   local target="$REPO_ROOT/.github/dependabot.yml"
   local ecosystems=()
   local ecosystem
+  local missing=()
 
   if [[ -f "$REPO_ROOT/package-lock.json" ]]; then
     ecosystems+=(npm)
@@ -112,6 +119,26 @@ install_dependabot() {
   fi
   if [[ -f "$REPO_ROOT/pubspec.yaml" ]]; then
     ecosystems+=(pub)
+  fi
+
+  if [[ -f "$target" ]]; then
+    for ecosystem in "${ecosystems[@]}"; do
+      if ! grep -q "package-ecosystem: *${ecosystem}$" "$target"; then
+        missing+=("$ecosystem")
+      fi
+    done
+
+    if [[ ${#missing[@]} -eq 0 ]]; then
+      printf '\342\206\267 conservado, ya existia: .github/dependabot.yml\n'
+      return 0
+    fi
+
+    for ecosystem in "${missing[@]}"; do
+      printf '\n' >> "$target"
+      cat "$TEMPLATES/dependabot-ecosystems/${ecosystem}.yml" >> "$target"
+    done
+    printf '\342\234\223 ampliado: .github/dependabot.yml (agregado: %s)\n' "$(IFS=', '; printf '%s' "${missing[*]}")"
+    return 0
   fi
 
   install -m 0644 "$TEMPLATES/dependabot.yml" "$target"
@@ -271,7 +298,13 @@ fi
 
 install -m 0644 "$TEMPLATES/release-please.yml" "$REPO_ROOT/.github/workflows/release-please.yml"
 install -m 0644 "$TEMPLATES/release-please-config.json" "$REPO_ROOT/release-please-config.json"
-install -m 0644 "$TEMPLATES/.release-please-manifest.json" "$REPO_ROOT/.release-please-manifest.json"
+
+# El manifest NO se pisa nunca: no es configuracion, es ESTADO. Guarda la ultima
+# version publicada de cada paquete, y release-please calcula el proximo numero
+# a partir de el. Pisarlo con la plantilla (0.1.0) hace que el proximo release
+# retroceda a 0.1.x en vez de seguir desde la version real: un repo en 1.6.0
+# volveria a 0.1.0. Por eso se crea solo si falta.
+install_if_missing "$TEMPLATES/.release-please-manifest.json" "$REPO_ROOT/.release-please-manifest.json"
 
 # El workflow de release-please usa a proposito el secret
 # RELEASE_PLEASE_TOKEN (un PAT dedicado) en vez de GITHUB_TOKEN: los eventos
@@ -300,11 +333,12 @@ install_if_missing "$TEMPLATES/host-path-scan.cjs" "$REPO_ROOT/scripts/host-path
 install_if_missing "$TEMPLATES/CHANGELOG.md" "$REPO_ROOT/CHANGELOG.md"
 install_if_missing "$TEMPLATES/repository-standards.md" "$REPO_ROOT/docs/repository-standards.md"
 
-python3 - <<PY
-from pathlib import Path
-path = Path(r"$REPO_ROOT/release-please-config.json")
-path.write_text(path.read_text().replace('repo-name', '$REPO_NAME'))
-PY
+# El nombre del paquete en release-please-config.json se sustituye con sed, no
+# con python3: este instalador corre en Windows (Git Bash), macOS y Linux, y
+# python3 no esta garantizado en ninguno. El .bak se borra en la misma linea
+# para que el repo quede limpio y la corrida siga siendo idempotente.
+sed -i.bak "s/repo-name/$REPO_NAME/g" "$REPO_ROOT/release-please-config.json"
+rm -f "$REPO_ROOT/release-please-config.json.bak"
 
 # ---------------------------------------------------------------------------
 # 2. Seguridad. Crear-si-falta: nunca pisa algo ya configurado.
@@ -313,6 +347,16 @@ install_if_missing "$TEMPLATES/gitleaks.yml" "$REPO_ROOT/.github/workflows/gitle
 install_if_missing "$TEMPLATES/gitleaks.toml" "$REPO_ROOT/.gitleaks.toml"
 install_if_missing "$TEMPLATES/audit.yml" "$REPO_ROOT/.github/workflows/audit.yml"
 install_if_missing "$TEMPLATES/SECURITY.md" "$REPO_ROOT/SECURITY.md"
+
+# CodeRabbit: el revisor automatico de pull requests. El archivo es config, no
+# seguridad ejecutable, y por eso se instala siempre (publico y privado). Pero
+# el archivo SOLO no hace nada: sin el GitHub App instalado con acceso a este
+# repo no hay review. Se avisa para que nadie confunda "tiene el archivo" con
+# "esta revisando".
+install_if_missing "$TEMPLATES/coderabbit.yaml" "$REPO_ROOT/.coderabbit.yaml"
+printf '\n⚠️  .coderabbit.yaml instalado, pero CodeRabbit necesita el GitHub App\n'
+printf '   instalado con acceso a este repo (CodeRabbit dashboard -> Settings ->\n'
+printf '   Repositories). Verificacion: gh pr checks <PR> | grep -i coderabbit\n'
 
 case "$(repo_is_public)" in
   true)

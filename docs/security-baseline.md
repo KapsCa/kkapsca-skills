@@ -5,7 +5,7 @@
 
 ## Qué agrega el instalador
 
-Un repo nuevo nace con seis piezas de seguridad. Ninguna depende de que alguien se acuerde de correrlas:
+Un repo nuevo nace con siete piezas de seguridad. Ninguna depende de que alguien se acuerde de correrlas:
 
 | Pieza | Qué responde | Cuándo corre |
 |---|---|---|
@@ -14,6 +14,7 @@ Un repo nuevo nace con seis piezas de seguridad. Ninguna depende de que alguien 
 | `codeql` | ¿Hay formas conocidas de escribir código inseguro? | En cada PR, en cada push a `main`, y una vez por semana |
 | `audit` | ¿Algo que YA tengo tiene una falla conocida hoy? | En cada PR, en cada push a `main`, y una vez por semana |
 | `SECURITY.md` | ¿A quién le aviso si encuentro un problema? | No corre: es una guía |
+| `.coderabbit.yaml` | ¿El diff tiene algo que un revisor humano vería? | En cada PR, cuando el GitHub App está instalado |
 | Bloque en `.gitignore` | ¿Qué archivos no deben guardarse nunca? | No corre: es una lista |
 
 ## La diferencia entre las dos que parecen iguales
@@ -68,6 +69,8 @@ Cada pieza se activa sola cuando aparece el código.
 |---|---|
 | **CodeQL** | Gratis en repos **públicos**. En privados necesita licencia de GitHub Code Security, así que el instalador **solo lo copia en públicos**. Si el repo pasa a ser público, se vuelve a correr el instalador |
 | **gitleaks** | Gratis con **cuenta personal**. Si el repo pasa a una **organización**, necesita una licencia gratuita de gitleaks.io |
+| **CodeRabbit** | En públicos, el plan OSS es gratis y completo. En **privados**, el plan gratis devuelve solo resúmenes con límite por hora: los hallazgos inline piden plan pago. El `.coderabbit.yaml` se copia igual, porque no rompe nada y queda listo |
+| **Secret scanning / push protection** | Gratis en **públicos**. En privados necesitan GitHub Secret Protection, así que un privado Free depende de gitleaks en CI |
 
 ## Cómo verificar que está funcionando
 
@@ -83,6 +86,13 @@ gh api "repos/OWNER/REPO/actions/permissions/workflow"
 
 # ¿Ningún job de dependabot está fallando?
 gh run list --limit 20 | grep "in /. - Update"
+
+# ¿CodeRabbit está revisando de verdad? (el archivo solo no alcanza)
+gh pr checks <PR> | grep -i coderabbit
+
+# ¿La capa nativa de GitHub está prendida?
+gh api repos/OWNER/REPO --jq '.security_and_analysis'
+gh api repos/OWNER/REPO/vulnerability-alerts -i | head -1
 ```
 
 ## Qué hacer cuando algo falla

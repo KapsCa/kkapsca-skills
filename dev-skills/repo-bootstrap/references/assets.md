@@ -20,6 +20,7 @@ Detalle local de `SKILL.md` (## Execution Steps).
 | `dependabot.yml` | `.github/dependabot.yml` (base: solo `github-actions`) |
 | `dependabot-ecosystems/*.yml` | se concatenan a `.github/dependabot.yml` según el stack detectado |
 | `SECURITY.md` | `SECURITY.md` |
+| `coderabbit.yaml` | `.coderabbit.yaml` (config del revisor automático; no bloquea, comenta) |
 | `gitignore-security.txt` | se fusiona dentro del `.gitignore`, detrás de un marcador |
 
 ### Plantillas de validación

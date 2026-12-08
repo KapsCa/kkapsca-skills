@@ -1,0 +1,11 @@
+name: Probe PRT
+on:
+  pull_request_target:
+    types: [opened, edited]
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo probe
