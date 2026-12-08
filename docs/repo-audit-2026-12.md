@@ -92,3 +92,49 @@ gh api repos/KapsCa/<repo>/branches/main/protection -i | head -1
 grep -L "^permissions:" .github/workflows/*.yml
 grep -rn 'uses:.*@' .github/workflows/ | grep -vE '@[0-9a-f]{40}'
 ```
+
+## Resultado, verificado por API
+
+Todos los repos quedaron con la capa de seguridad del baseline, `.coderabbit.yaml` y la capa nativa que el plan permite. Estado medido después del rollout (`GET /repos/{owner}/{repo}`, `GET .../branches/main/protection`, `GET .../actions/permissions`):
+
+| Repo | Vis | Secret scanning | Push protection | SHA pinning | Token por defecto | Branch protection |
+|---|---|---|---|---|---|---|
+| kapsca-brand | pub | ✅ | ✅ | ✅ | read | ✅ 5 checks |
+| kkapsca-skills | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
+| Diosesmon-Crianza | pub | ✅ | ✅ | ✅ | read | ✅ 7 checks |
+| baseline-sandbox | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
+| KapsCa | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
+| Creador-de-marcas | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
+| TieBreaker | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
+| TareaSUD---Musica | pub | ✅ | ✅ | ✅ | read | ✅ 3 checks |
+| Breakdance | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
+| JaguarEats | pub | ✅ | ✅ | ✅ | read | ✅ 9 checks |
+| Kkrave | priv | n/a | n/a | ✅ | read | n/a (plan) |
+| agenda-key | priv | n/a | n/a | ✅ | read | n/a (plan) |
+| vacaciones-imss | priv | n/a | n/a | ✅ | read | n/a (plan) |
+| Crianza-Version-AI-studio | priv | n/a | n/a | ✅ | read | n/a (plan) |
+| Amor-Magico | priv | n/a | n/a | ✅ | read | n/a (plan) |
+
+Además, en los 15: Dependabot alerts y security updates prendidos, auto-merge y squash habilitados, borrar rama al mergear, y todas las acciones de todos los workflows pinneadas por SHA (el requisito de pinning estaba apagado y ahora está encendido; por eso se pinearon primero, incluidos los `release-please-action@v4` sueltos de `TareaSUD---Musica` y `Amor-Magico`).
+
+### Vulnerabilidades que aparecieron al encender la capa
+
+`npm audit` falló en tres repos el primer día, que es exactamente lo que tiene que pasar:
+
+| Repo | Hallazgo | Arreglo aplicado |
+|---|---|---|
+| Diosesmon-Crianza | 2 high: `happy-dom` (CVE-2026-33943, SSRF, cookie scope) y `ws` (DoS) | `happy-dom` a 21.0.4, `ws` por `npm audit fix`. 154 tests en verde |
+| Crianza-Version-AI-studio | 5 high: `happy-dom`, `ws`, `vite`/`launch-editor` | `happy-dom` a 21.0.4, resto por `npm audit fix`, y CI pasa a Node 22 (undici 8 no carga en Node 20) |
+| vacaciones-imss | 2 high: `vite`/`launch-editor` (execución de comandos) | `npm audit fix`; quedan solo moderadas |
+
+## Lo que queda en manos de una persona
+
+**Instalar el GitHub App de CodeRabbit.** Ningún archivo del repo lo reemplaza: el `.coderabbit.yaml` está en los 15 repos, pero sin el App instalado no hay review.
+
+1. Entrar a `https://coderabbit.ai` y elegir "Login with GitHub".
+2. Instalar la app en la cuenta personal `KapsCa` y seleccionar los repositorios (los públicos usan el plan OSS, gratis y completo).
+3. Verificar en el primer PR: `gh pr checks <PR> | grep -i coderabbit` tiene que mostrar el check `CodeRabbit`, y el bot tiene que dejar el walkthrough.
+
+En repos **privados** el plan gratis de CodeRabbit devuelve solo el resumen con límite por hora. Los hallazgos inline requieren plan pago; el archivo queda igual, listo para cuando se contrate.
+
+**Ticket a GitHub Support** por el `startup_failure` de los workflows `pull_request_target` (sección anterior): sin eso, el gate de `PR Validation` no puede volver a exigirse como check requerido.

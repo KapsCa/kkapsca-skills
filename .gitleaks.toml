@@ -29,5 +29,5 @@ paths = [
 # Cadenas exactas que se ignoran en cualquier archivo. Evitar usarlo: es mas
 # facil equivocarse y dejar pasar un secreto real.
 # regexes = [
-#   '''AKIAIOSFODNN7EXAMPLE''',
+#   '''CLAVE-DE-EJEMPLO-NO-ES-UNA-CLAVE-REAL''',
 # ]
