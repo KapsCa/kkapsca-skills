@@ -101,19 +101,21 @@ Todos los repos quedaron con la capa de seguridad del baseline, `.coderabbit.yam
 |---|---|---|---|---|---|---|
 | kapsca-brand | pub | ✅ | ✅ | ✅ | read | ✅ 5 checks |
 | kkapsca-skills | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
-| Diosesmon-Crianza | pub | ✅ | ✅ | ✅ | read | ✅ 7 checks |
+| Diosesmon-Crianza | pub | ✅ | ✅ | ✅ | read | ✅ 9 checks |
 | baseline-sandbox | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
-| KapsCa | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
-| Creador-de-marcas | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
-| TieBreaker | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
-| TareaSUD---Musica | pub | ✅ | ✅ | ✅ | read | ✅ 3 checks |
-| Breakdance | pub | ✅ | ✅ | ✅ | read | ✅ 6 checks |
-| JaguarEats | pub | ✅ | ✅ | ✅ | read | ✅ 9 checks |
+| KapsCa | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
+| Creador-de-marcas | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
+| TieBreaker | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
+| TareaSUD---Musica | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
+| Breakdance | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
+| JaguarEats | pub | ✅ | ✅ | ✅ | read | ✅ 4 checks |
 | Kkrave | priv | n/a | n/a | ✅ | read | n/a (plan) |
 | agenda-key | priv | n/a | n/a | ✅ | read | n/a (plan) |
 | vacaciones-imss | priv | n/a | n/a | ✅ | read | n/a (plan) |
 | Crianza-Version-AI-studio | priv | n/a | n/a | ✅ | read | n/a (plan) |
 | Amor-Magico | priv | n/a | n/a | ✅ | read | n/a (plan) |
+
+Los checks requeridos son solo los que **de verdad corren en un pull request**: un check descubierto en la rama principal puede venir de un workflow que solo corre en `push` (release-please, deploy) y exigirlo deja todos los PRs sin salida. Ese error bloqueó `kkapsca-skills` una vez durante esta misma rollout y quedó corregido en el script de protección.
 
 Además, en los 15: Dependabot alerts y security updates prendidos, auto-merge y squash habilitados, borrar rama al mergear, y todas las acciones de todos los workflows pinneadas por SHA (el requisito de pinning estaba apagado y ahora está encendido; por eso se pinearon primero, incluidos los `release-please-action@v4` sueltos de `TareaSUD---Musica` y `Amor-Magico`).
 
